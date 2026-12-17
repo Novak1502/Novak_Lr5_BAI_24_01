@@ -1,0 +1,76 @@
+﻿@page "/students/add"
+@page "/students/edit/{Id:int}"
+@rendermode InteractiveServer
+@using Novak_Lr5_BAI_24_01.Components
+@inject IStudentService StudentService
+@inject NavigationManager Navigation
+
+<PageTitle>@Heading</PageTitle>
+
+<h1>@Heading</h1>
+
+@if (draft is null)
+{
+    <p>Студент не найден. Возможно, запись уже удалили.</p>
+    <a class="btn btn-secondary" href="/students">Назад к списку</a>
+}
+else
+{
+    <StudentForm @key="draft" Model="draft" OnSave="SaveStudent" />
+}
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+
+    private Student? draft;
+
+    private string Heading => Id.HasValue
+        ? "Редактирование студента"
+        : "Добавление студента";
+
+    protected override void OnParametersSet()
+    {
+        if (Id is null)
+        {
+            draft = new Student();
+            return;
+        }
+
+        var student = StudentService.GetById(Id.Value);
+
+        if (student is null)
+        {
+            draft = null;
+            return;
+        }
+
+        // Редактируем копию, чтобы кнопка «Отмена» отменяла правки.
+        draft = new Student
+        {
+            Id = student.Id,
+            FullName = student.FullName,
+            Group = student.Group,
+            Course = student.Course,
+            AverageGrade = student.AverageGrade
+        };
+    }
+
+    private void SaveStudent()
+    {
+        if (draft is null)
+            return;
+
+        if (Id is null)
+        {
+            StudentService.Add(draft);
+        }
+        else if (!StudentService.Update(draft))
+        {
+            draft = null;
+            return;
+        }
+
+        Navigation.NavigateTo("/students");
+    }
+}

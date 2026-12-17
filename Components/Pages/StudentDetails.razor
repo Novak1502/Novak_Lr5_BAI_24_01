@@ -1,0 +1,39 @@
+﻿@page "/students/{Id:int}"
+@inject IStudentService StudentService
+
+<PageTitle>Карточка студента</PageTitle>
+
+<h1>Карточка студента</h1>
+
+@if (student is null)
+{
+    <p>Студент с номером @Id не найден.</p>
+}
+else
+{
+    <div class="card mb-3" style="max-width: 500px;">
+        <div class="card-body">
+            <h2 class="h4">@student.FullName</h2>
+            <p><strong>Группа:</strong> @student.Group</p>
+            <p><strong>Курс:</strong> @student.Course</p>
+            <p><strong>Средний балл:</strong> @student.AverageGrade</p>
+
+            <a class="btn btn-outline-primary"
+               href="/students/edit/@student.Id">Изменить</a>
+        </div>
+    </div>
+}
+
+<a class="btn btn-secondary" href="/students">Назад к списку</a>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Student? student;
+
+    protected override void OnParametersSet()
+    {
+        student = StudentService.GetById(Id);
+    }
+}

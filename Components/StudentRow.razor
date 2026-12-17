@@ -1,0 +1,27 @@
+﻿<tr>
+    <td>@Student.FullName</td>
+    <td>@Student.Group</td>
+    <td>@Student.Course</td>
+    <td>@Student.AverageGrade</td>
+    <td>
+        <a class="btn btn-sm btn-outline-primary"
+           href="/students/@Student.Id">Подробнее</a>
+
+        <a class="btn btn-sm btn-outline-secondary"
+           href="/students/edit/@Student.Id">Изменить</a>
+
+        <button type="button"
+                class="btn btn-sm btn-outline-danger"
+                @onclick="() => OnDelete.InvokeAsync(Student.Id)">
+            Удалить
+        </button>
+    </td>
+</tr>
+
+@code {
+    [Parameter, EditorRequired]
+    public Student Student { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<int> OnDelete { get; set; }
+}

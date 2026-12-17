@@ -1,0 +1,36 @@
+﻿@page "/books/{Id:int}"
+@inject IBookService BookService
+
+<PageTitle>Информация о книге</PageTitle>
+
+@if (book is null)
+{
+    <h1>Книга не найдена</h1>
+    <p>В каталоге нет книги с номером @Id.</p>
+}
+else
+{
+    <h1>@book.Title</h1>
+
+    <div class="card mb-3" style="max-width: 500px;">
+        <div class="card-body">
+            <p><strong>Автор:</strong> @book.Author</p>
+            <p><strong>Год издания:</strong> @book.Year</p>
+            <p class="mb-0"><strong>Жанр:</strong> @book.Genre</p>
+        </div>
+    </div>
+}
+
+<a class="btn btn-secondary" href="/books">Назад к каталогу</a>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Book? book;
+
+    protected override void OnParametersSet()
+    {
+        book = BookService.GetById(Id);
+    }
+}

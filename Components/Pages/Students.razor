@@ -1,0 +1,123 @@
+﻿@page "/students"
+@rendermode InteractiveServer
+@using System.Collections.Specialized
+@using Novak_Lr5_BAI_24_01.Components
+@inject IStudentService StudentService
+@implements IDisposable
+
+<PageTitle>Учёт студентов</PageTitle>
+
+<h1>Учёт студентов</h1>
+
+<div class="mb-3">
+    <label for="student-search" class="form-label">
+        Поиск по ФИО или группе
+    </label>
+
+    <input id="student-search"
+           type="search"
+           class="form-control"
+           placeholder="Введите фамилию или группу"
+           @bind="searchText"
+           @bind:event="oninput" />
+</div>
+
+<p>
+    <a class="btn btn-primary" href="/students/add">Добавить студента</a>
+</p>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr>
+            @foreach (var heading in headings)
+            {
+                <th scope="col">
+                    <button type="button"
+                            class="btn btn-link p-0"
+                            @onclick="() => SortBy(heading)">
+                        @heading
+                        @if (sortColumn == heading)
+                        {
+                            <span>@(descending ? "↓" : "↑")</span>
+                        }
+                    </button>
+                </th>
+            }
+            <th scope="col">Действия</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var student in VisibleStudents)
+        {
+            <StudentRow @key="student.Id"
+                        Student="student"
+                        OnDelete="DeleteStudent" />
+        }
+    </tbody>
+</table>
+
+@code {
+    private readonly string[] headings = { "ФИО", "Группа", "Курс", "Средний балл" };
+    private string searchText = string.Empty;
+    private string sortColumn = string.Empty;
+    private bool descending;
+
+    private IEnumerable<Student> VisibleStudents
+    {
+        get
+        {
+            string text = searchText.Trim();
+
+            var students = StudentService.GetAll().Where(student =>
+                student.FullName.Contains(text, StringComparison.OrdinalIgnoreCase) ||
+                student.Group.Contains(text, StringComparison.OrdinalIgnoreCase));
+
+            return sortColumn switch
+            {
+                "ФИО" => descending
+                    ? students.OrderByDescending(s => s.FullName)
+                    : students.OrderBy(s => s.FullName),
+
+                "Группа" => descending
+                    ? students.OrderByDescending(s => s.Group)
+                    : students.OrderBy(s => s.Group),
+
+                "Курс" => descending
+                    ? students.OrderByDescending(s => s.Course)
+                    : students.OrderBy(s => s.Course),
+
+                "Средний балл" => descending
+                    ? students.OrderByDescending(s => s.AverageGrade)
+                    : students.OrderBy(s => s.AverageGrade),
+
+                _ => students
+            };
+        }
+    }
+
+    private void SortBy(string column)
+    {
+        descending = sortColumn == column && !descending;
+        sortColumn = column;
+    }
+
+    private void DeleteStudent(int id)
+    {
+        StudentService.Delete(id);
+    }
+
+    protected override void OnInitialized()
+    {
+        StudentService.Students.CollectionChanged += OnStudentsChanged;
+    }
+
+    private void OnStudentsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        StudentService.Students.CollectionChanged -= OnStudentsChanged;
+    }
+}

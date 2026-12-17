@@ -1,0 +1,27 @@
+﻿<tr>
+    <td>@Book.Title</td>
+    <td>@Book.Author</td>
+    <td>@Book.Year</td>
+    <td>@Book.Genre</td>
+    <td>
+        <a class="btn btn-sm btn-outline-primary"
+           href="/books/@Book.Id">Подробнее</a>
+
+        <a class="btn btn-sm btn-outline-secondary"
+           href="/books/edit/@Book.Id">Изменить</a>
+
+        <button type="button"
+                class="btn btn-sm btn-outline-danger"
+                @onclick="() => OnDelete.InvokeAsync(Book.Id)">
+            Удалить
+        </button>
+    </td>
+</tr>
+
+@code {
+    [Parameter, EditorRequired]
+    public Book Book { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<int> OnDelete { get; set; }
+}

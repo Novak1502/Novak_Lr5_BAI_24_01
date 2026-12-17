@@ -1,0 +1,53 @@
+﻿@page "/books/add"
+@rendermode InteractiveServer
+@inject IBookService BookService
+@inject NavigationManager Navigation
+
+<PageTitle>Добавление книги</PageTitle>
+
+<h1>Добавление книги</h1>
+
+<EditForm Model="newBook" OnValidSubmit="SaveBook"
+          style="max-width: 500px;">
+    <DataAnnotationsValidator />
+
+    <div class="mb-3">
+        <label for="title" class="form-label">Название</label>
+        <InputText id="title" class="form-control"
+                   @bind-Value="newBook.Title" />
+        <ValidationMessage For="@(() => newBook.Title)" />
+    </div>
+
+    <div class="mb-3">
+        <label for="author" class="form-label">Автор</label>
+        <InputText id="author" class="form-control"
+                   @bind-Value="newBook.Author" />
+        <ValidationMessage For="@(() => newBook.Author)" />
+    </div>
+
+    <div class="mb-3">
+        <label for="year" class="form-label">Год издания</label>
+        <InputNumber id="year" class="form-control"
+                     @bind-Value="newBook.Year" />
+        <ValidationMessage For="@(() => newBook.Year)" />
+    </div>
+
+    <div class="mb-3">
+        <label for="genre" class="form-label">Жанр</label>
+        <InputText id="genre" class="form-control"
+                   @bind-Value="newBook.Genre" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+    <a class="btn btn-secondary" href="/books">Отмена</a>
+</EditForm>
+
+@code {
+    private Book newBook = new();
+
+    private void SaveBook()
+    {
+        BookService.Add(newBook);
+        Navigation.NavigateTo("/books");
+    }
+}

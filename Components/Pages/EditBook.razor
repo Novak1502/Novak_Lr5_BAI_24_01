@@ -1,0 +1,96 @@
+﻿@page "/books/edit/{Id:int}"
+@rendermode InteractiveServer
+@inject IBookService BookService
+@inject NavigationManager Navigation
+
+<PageTitle>Редактирование книги</PageTitle>
+
+<h1>Редактирование книги</h1>
+
+@if (editBook is null)
+{
+    <p>Книга не найдена. Возможно, её уже удалили из каталога.</p>
+    <a class="btn btn-secondary" href="/books">Назад к каталогу</a>
+}
+else
+{
+    <EditForm Model="editBook" OnValidSubmit="SaveChanges"
+              style="max-width: 500px;">
+        <DataAnnotationsValidator />
+
+        <div class="mb-3">
+            <label for="title" class="form-label">Название</label>
+            <InputText id="title" class="form-control"
+                       @bind-Value="editBook.Title" />
+            <ValidationMessage For="@(() => editBook.Title)" />
+        </div>
+
+        <div class="mb-3">
+            <label for="author" class="form-label">Автор</label>
+            <InputText id="author" class="form-control"
+                       @bind-Value="editBook.Author" />
+            <ValidationMessage For="@(() => editBook.Author)" />
+        </div>
+
+        <div class="mb-3">
+            <label for="year" class="form-label">Год издания</label>
+            <InputNumber id="year" class="form-control"
+                         @bind-Value="editBook.Year" />
+            <ValidationMessage For="@(() => editBook.Year)" />
+        </div>
+
+        <div class="mb-3">
+            <label for="genre" class="form-label">Жанр</label>
+            <InputText id="genre" class="form-control"
+                       @bind-Value="editBook.Genre" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Сохранить</button>
+        <a class="btn btn-secondary" href="/books">Отмена</a>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Book? editBook;
+
+    protected override void OnParametersSet()
+    {
+        var book = BookService.GetById(Id);
+
+        if (book is null)
+        {
+            editBook = null;
+            return;
+        }
+
+        // Форма работает с копией. Изменения попадут в каталог
+        // только после нажатия кнопки «Сохранить».
+        editBook = new Book
+        {
+            Id = book.Id,
+            Title = book.Title,
+            Author = book.Author,
+            Year = book.Year,
+            Genre = book.Genre
+        };
+    }
+
+    private void SaveChanges()
+    {
+        if (editBook is null)
+            return;
+
+        if (BookService.Update(editBook))
+        {
+            Navigation.NavigateTo("/books");
+        }
+        else
+        {
+            // Книгу могли удалить в другом окне, пока форма была открыта.
+            editBook = null;
+        }
+    }
+}

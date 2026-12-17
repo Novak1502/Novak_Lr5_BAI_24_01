@@ -1,0 +1,42 @@
+﻿<EditForm Model="Model" OnValidSubmit="OnSave" style="max-width: 500px;">
+    <DataAnnotationsValidator />
+
+    <div class="mb-3">
+        <label for="full-name" class="form-label">ФИО</label>
+        <InputText id="full-name" class="form-control"
+                   @bind-Value="Model.FullName" />
+        <ValidationMessage For="@(() => Model.FullName)" />
+    </div>
+
+    <div class="mb-3">
+        <label for="student-group" class="form-label">Группа</label>
+        <InputText id="student-group" class="form-control"
+                   @bind-Value="Model.Group" />
+        <ValidationMessage For="@(() => Model.Group)" />
+    </div>
+
+    <div class="mb-3">
+        <label for="course" class="form-label">Курс</label>
+        <InputNumber id="course" class="form-control" step="1"
+                     @bind-Value="Model.Course" />
+        <ValidationMessage For="@(() => Model.Course)" />
+    </div>
+
+    <div class="mb-3">
+        <label for="average-grade" class="form-label">Средний балл</label>
+        <InputNumber id="average-grade" class="form-control" step="any"
+                     @bind-Value="Model.AverageGrade" />
+        <ValidationMessage For="@(() => Model.AverageGrade)" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Сохранить</button>
+    <a class="btn btn-secondary" href="/students">Отмена</a>
+</EditForm>
+
+@code {
+    [Parameter, EditorRequired]
+    public Student Model { get; set; } = default!;
+
+    [Parameter]
+    public EventCallback<EditContext> OnSave { get; set; }
+}
